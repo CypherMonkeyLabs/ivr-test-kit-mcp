@@ -1,0 +1,34 @@
+{
+  "id": "lab-missing-entry",
+  "name": "Lab malformed missing entry",
+  "blurb": "This menu has no entry id.",
+  "retryLimit": 2,
+  "maxSteps": 4,
+  "goals": [
+    {
+      "id": "finish",
+      "nodeId": "goodbye",
+      "en": "finish",
+      "es": "terminar"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "silence",
+      "title": "Silence",
+      "detail": "No entry.",
+      "inputs": [{"type": "timeout"}]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "goodbye",
+      "title": "Finished",
+      "kind": "self-service",
+      "x": 0,
+      "y": 0,
+      "prompt": "Goodbye."
+    }
+  ],
+  "edges": []
+}

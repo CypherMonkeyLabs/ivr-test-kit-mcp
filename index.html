@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IVR Test Kit MCP · CypherMonkey Labs</title><meta name="description" content="Validate, lint, cover, replay and diff phone-menu flows from the command line or an MCP client. Lab project, no phone calls.">
+<style>
+:root{--bg:#fbfbf8;--ink:#17201a;--mut:#4d5a50;--card:#fff;--line:#d6dccf;--acc:#1f6b3a;--code:#f1f3ec}
+@media (prefers-color-scheme:dark){:root{--bg:#121714;--ink:#e8eee9;--mut:#a5b2a8;--card:#1a211d;--line:#2d3830;--acc:#7fd39b;--code:#0e1310}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:880px;margin:0 auto;padding:2rem 1.2rem 4rem}h1{font-size:2rem;margin:.2rem 0}h2{margin-top:2rem;font-size:1.25rem}
+.tag{display:inline-block;border:1px solid var(--acc);color:var(--acc);border-radius:99px;padding:.1rem .7rem;font-size:.8rem;font-weight:600}
+.lede{color:var(--mut);font-size:1.08rem}a{color:var(--acc)}pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:.8rem 1rem;overflow:auto;font-size:.85rem;line-height:1.45}
+code{font-family:ui-monospace,Menlo,Consolas,monospace}table{border-collapse:collapse;width:100%}th,td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top;font-size:.93rem}
+th{background:var(--code)}.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1rem 1.2rem;margin:1rem 0}
+button,select{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--ink);border-radius:6px;padding:.4rem .7rem}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+footer{margin-top:3rem;color:var(--mut);font-size:.9rem;border-top:1px solid var(--line);padding-top:1rem}
+.turn{margin:.4rem 0;padding:.5rem .8rem;border-left:4px solid var(--line);background:var(--card)}.turn.trainee{border-color:var(--acc)}.turn b{display:block;font-size:.8rem;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.score{font-size:1.4rem;font-weight:700}
+</style></head><body><main><span class="tag">LAB · no phone calls</span><h1>IVR Test Kit MCP</h1>
+<p class="lede">Check a phone-menu flow the way you check code. Validate the file, lint it, list every path with a coverage matrix, replay each path, and diff two versions to catch a changed route before callers do.</p>
+<p><a href="https://github.com/CypherMonkeyLabs/ivr-test-kit-mcp">Source on GitHub</a> · Python 3.10+ · MCP server over stdio · MIT</p>
+<h2>Why it matters</h2><p>A one-key edit in a menu can send callers to the wrong queue, and nobody notices until a customer calls. This kit turns the menu into a graph that an agent or a CI job can test: fast, offline, and with no telephony account.</p>
+<h2>Five tools</h2><table><tr><th>Tool</th><th>What it does</th></tr>
+<tr><td><code>validate_flow</code></td><td>JSON Schema check plus semantic checks (missing entry, dangling edges).</td></tr>
+<tr><td><code>lint_flow</code></td><td>Rules such as unreachable nodes, retry loops with no exit, and a missing agent path.</td></tr>
+<tr><td><code>coverage_matrix</code></td><td>Every path, with path and edge coverage percentages and the loop cap.</td></tr>
+<tr><td><code>replay_paths</code></td><td>Walks each path and reports where the caller lands and the end state.</td></tr>
+<tr><td><code>diff_flows</code></td><td>Lists added, removed and changed routes between two files. Exits 1 on any difference.</td></tr></table>
+<h2>Run it</h2><pre><code>python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python -m unittest discover -s tests -v
+.venv/bin/python -m ivr_test_kit validate fixtures/clean.json
+.venv/bin/python -m ivr_test_kit diff fixtures/clean.json fixtures/regression.json
+.venv/bin/python -m ivr_test_kit.server   # MCP server on stdio</code></pre>
+<h2>Use it from an MCP client</h2><pre><code>{
+  &quot;mcpServers&quot;: {
+    &quot;ivr-test-kit&quot;: {
+      &quot;command&quot;: &quot;python3&quot;,
+      &quot;args&quot;: [&quot;-m&quot;, &quot;ivr_test_kit.server&quot;],
+      &quot;cwd&quot;: &quot;/path/to/ivr-test-kit-mcp&quot;
+    }
+  }
+}</code></pre>
+<h2>Real output, recorded from the shipped fixtures</h2><p>These blocks are the actual command results from this repository, captured when the page was built.</p>
+<div class="card"><b>validate</b> a clean menu</div><pre><code>{
+  &quot;ok&quot;: true,
+  &quot;flowId&quot;: &quot;lab-clean&quot;,
+  &quot;schemaErrors&quot;: [],
+  &quot;semanticErrors&quot;: [],
+  &quot;path&quot;: &quot;fixtures/clean.json&quot;
+}</code></pre>
+<div class="card"><b>validate</b> a malformed menu (bad node type). It is rejected.</div><pre><code>{
+  &quot;ok&quot;: false,
+  &quot;flowId&quot;: &quot;lab-bad-type&quot;,
+  &quot;schemaErrors&quot;: [
+    &quot;nodes/0/kind: &#x27;announce&#x27; is not one of [&#x27;prompt&#x27;, &#x27;collect&#x27;, &#x27;agent&#x27;, &#x27;self-service&#x27;]&quot;
+  ],
+  &quot;semanticErrors&quot;: [],
+  &quot;path&quot;: &quot;fixtures/malformed-bad-type.json&quot;
+}</code></pre>
+<div class="card"><b>coverage</b> of the clean menu (summary)</div><pre><code>{
+  &quot;ok&quot;: true,
+  &quot;flowId&quot;: &quot;lab-clean&quot;,
+  &quot;pathCount&quot;: 5,
+  &quot;pathCoveragePercent&quot;: 100,
+  &quot;edgeCoveragePercent&quot;: 100,
+  &quot;loopCapPathCount&quot;: 0
+}</code></pre>
+<div class="card"><b>replay</b> every path</div><pre><code>[
+  {
+    &quot;id&quot;: &quot;p1&quot;,
+    &quot;reachedNode&quot;: &quot;hours&quot;,
+    &quot;queue&quot;: null,
+    &quot;endState&quot;: &quot;success&quot;
+  },
+  {
+    &quot;id&quot;: &quot;p2&quot;,
+    &quot;reachedNode&quot;: &quot;lab-front-desk&quot;,
+    &quot;queue&quot;: &quot;lab-front-desk&quot;,
+    &quot;endState&quot;: &quot;success&quot;
+  },
+  {
+    &quot;id&quot;: &quot;p3&quot;,
+    &quot;reachedNode&quot;: &quot;goodbye&quot;,
+    &quot;queue&quot;: null,
+    &quot;endState&quot;: &quot;success&quot;
+  },
+  {
+    &quot;id&quot;: &quot;p4&quot;,
+    &quot;reachedNode&quot;: &quot;timeout_end&quot;,
+    &quot;queue&quot;: null,
+    &quot;endState&quot;: &quot;success&quot;
+  },
+  {
+    &quot;id&quot;: &quot;p5&quot;,
+    &quot;reachedNode&quot;: &quot;invalid_notice&quot;,
+    &quot;queue&quot;: null,
+    &quot;endState&quot;: &quot;success&quot;
+  }
+]</code></pre>
+<div class="card"><b>diff</b> clean vs regression. One key now routes elsewhere, exit code 1.</div><pre><code>{
+  &quot;leftId&quot;: &quot;lab-clean&quot;,
+  &quot;rightId&quot;: &quot;lab-regression&quot;,
+  &quot;changed&quot;: [
+    {
+      &quot;node&quot;: &quot;welcome&quot;,
+      &quot;when&quot;: &quot;always&quot;,
+      &quot;kind&quot;: &quot;dtmf&quot;,
+      &quot;dtmf&quot;: &quot;1&quot;,
+      &quot;from&quot;: &quot;hours&quot;,
+      &quot;to&quot;: &quot;lab-front-desk&quot;
+    }
+  ],
+  &quot;changedDtmfCount&quot;: 1,
+  &quot;exitCode&quot;: 1
+}</code></pre>
+<div class="card"><b>lint</b> a fictional benefits menu</div><pre><code>{
+  &quot;ok&quot;: false,
+  &quot;flowId&quot;: &quot;harbor-benefits&quot;,
+  &quot;maxDepth&quot;: 6,
+  &quot;findingCount&quot;: 4,
+  &quot;findings&quot;: [
+    {
+      &quot;rule&quot;: &quot;missing_timeout&quot;,
+      &quot;node&quot;: &quot;member&quot;,
+      &quot;message&quot;: &quot;Collect node member has no timeout route.&quot;
+    },
+    {
+      &quot;rule&quot;: &quot;retry_loop&quot;,
+      &quot;node&quot;: &quot;member&quot;,
+      &quot;message&quot;: &quot;member repeats on invalid and has no retries-exceeded exit.&quot;
+    },
+    {
+      &quot;rule&quot;: &quot;retry_loop&quot;,
+      &quot;node&quot;: &quot;member&quot;,
+      &quot;message&quot;: &quot;member repeats on no-match and has no retries-exceeded exit.&quot;
+    },
+    {
+      &quot;rule&quot;: &quot;retry_loop&quot;,
+      &quot;node&quot;: &quot;silence&quot;,
+      &quot;message&quot;: &quot;silence repeats on timeout and has no retries-exceeded exit.&quot;
+    }
+  ],
+  &quot;exitCode&quot;: 1,
+  &quot;path&quot;: &quot;tests/fixtures/harbor-benefits.json&quot;
+}</code></pre>
+<footer>Inspired by Andrej Karpathy; built with Grok Bot. CypherMonkey Labs. MIT license. LAB project: every name and flow is invented.</footer></main></body></html>

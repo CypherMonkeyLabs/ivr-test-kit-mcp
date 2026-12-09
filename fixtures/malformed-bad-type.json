@@ -1,0 +1,43 @@
+{
+  "id": "lab-bad-type",
+  "name": "Lab malformed type",
+  "blurb": "The welcome node uses a kind this menu graph does not allow.",
+  "entryId": "welcome",
+  "retryLimit": 2,
+  "maxSteps": 4,
+  "goals": [
+    {
+      "id": "finish",
+      "nodeId": "goodbye",
+      "en": "finish",
+      "es": "terminar"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "silence",
+      "title": "Silence",
+      "detail": "No route.",
+      "inputs": [{"type": "timeout"}]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "welcome",
+      "title": "Welcome",
+      "kind": "announce",
+      "x": 0,
+      "y": 0,
+      "prompt": "This kind is not in the lab menu."
+    },
+    {
+      "id": "goodbye",
+      "title": "Finished",
+      "kind": "self-service",
+      "x": 100,
+      "y": 0,
+      "prompt": "Goodbye."
+    }
+  ],
+  "edges": []
+}

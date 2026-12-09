@@ -1,0 +1,129 @@
+{
+  "id": "lab-regression",
+  "name": "Lab regression greeting",
+  "blurb": "The hours key now routes to the lab desk. Every other route is unchanged.",
+  "entryId": "welcome",
+  "retryLimit": 2,
+  "maxSteps": 6,
+  "goals": [
+    {
+      "id": "hours",
+      "nodeId": "hours",
+      "en": "hear the hours",
+      "es": "escuchar el horario"
+    },
+    {
+      "id": "person",
+      "nodeId": "lab-front-desk",
+      "en": "talk to the lab desk",
+      "es": "hablar con el escritorio"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "silence",
+      "title": "Silence",
+      "detail": "The caller says nothing.",
+      "inputs": [{"type": "timeout"}]
+    },
+    {
+      "id": "bad-account",
+      "title": "Unknown key",
+      "detail": "The caller presses a key that is not on the menu.",
+      "inputs": [{"type": "invalid"}]
+    },
+    {
+      "id": "speech-miss",
+      "title": "Missed phrase",
+      "detail": "The recognizer misses a phrase and the menu treats it as an unknown key.",
+      "inputs": [{"type": "invalid"}]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "welcome",
+      "title": "Welcome",
+      "kind": "prompt",
+      "x": 300,
+      "y": 40,
+      "prompt": "Press 1 for hours. Press 2 for the lab desk. Press pound to finish."
+    },
+    {
+      "id": "hours",
+      "title": "Hours",
+      "kind": "self-service",
+      "x": 80,
+      "y": 220,
+      "prompt": "The lab desk is open on weekdays."
+    },
+    {
+      "id": "lab-front-desk",
+      "title": "Lab desk",
+      "kind": "agent",
+      "x": 300,
+      "y": 220,
+      "prompt": "The lab desk will take this call."
+    },
+    {
+      "id": "goodbye",
+      "title": "Finished",
+      "kind": "self-service",
+      "x": 520,
+      "y": 220,
+      "prompt": "Goodbye."
+    },
+    {
+      "id": "timeout_end",
+      "title": "Timed out",
+      "kind": "self-service",
+      "x": 80,
+      "y": 380,
+      "prompt": "The menu timed out."
+    },
+    {
+      "id": "invalid_notice",
+      "title": "Unknown key",
+      "kind": "self-service",
+      "x": 520,
+      "y": 380,
+      "prompt": "That key is not on this menu."
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-hours",
+      "from": "welcome",
+      "to": "lab-front-desk",
+      "trigger": {"type": "dtmf", "key": "1"},
+      "label": "1 Hours"
+    },
+    {
+      "id": "e-desk",
+      "from": "welcome",
+      "to": "lab-front-desk",
+      "trigger": {"type": "dtmf", "key": "2"},
+      "label": "2 Desk"
+    },
+    {
+      "id": "e-pound",
+      "from": "welcome",
+      "to": "goodbye",
+      "trigger": {"type": "dtmf", "key": "#"},
+      "label": "Pound finish"
+    },
+    {
+      "id": "e-timeout",
+      "from": "welcome",
+      "to": "timeout_end",
+      "trigger": {"type": "timeout"},
+      "label": "Timeout"
+    },
+    {
+      "id": "e-invalid",
+      "from": "welcome",
+      "to": "invalid_notice",
+      "trigger": {"type": "invalid"},
+      "label": "Other key"
+    }
+  ]
+}

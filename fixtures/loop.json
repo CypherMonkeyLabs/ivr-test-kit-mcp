@@ -1,0 +1,92 @@
+{
+  "id": "lab-loop",
+  "name": "Lab loop menu",
+  "blurb": "Pressing 1 returns to the same menu. The walk stops at max steps.",
+  "entryId": "main_menu",
+  "retryLimit": 2,
+  "maxSteps": 2,
+  "goals": [
+    {
+      "id": "finish",
+      "nodeId": "goodbye",
+      "en": "finish the call",
+      "es": "terminar la llamada"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "silence",
+      "title": "Silence",
+      "detail": "The caller says nothing and the menu ends.",
+      "inputs": [{"type": "timeout"}]
+    },
+    {
+      "id": "bad-account",
+      "title": "Unknown key",
+      "detail": "An unknown key returns to the same menu.",
+      "inputs": [{"type": "invalid"}, {"type": "invalid"}]
+    },
+    {
+      "id": "speech-miss",
+      "title": "Missed phrase",
+      "detail": "A missed phrase is treated as an unknown key.",
+      "inputs": [{"type": "invalid"}]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "main_menu",
+      "title": "Main menu",
+      "kind": "prompt",
+      "x": 300,
+      "y": 40,
+      "prompt": "Press 1 to hear this menu again. Press 2 to finish."
+    },
+    {
+      "id": "goodbye",
+      "title": "Finished",
+      "kind": "self-service",
+      "x": 520,
+      "y": 220,
+      "prompt": "Goodbye."
+    },
+    {
+      "id": "timeout_end",
+      "title": "Timed out",
+      "kind": "self-service",
+      "x": 80,
+      "y": 220,
+      "prompt": "The menu timed out."
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-again",
+      "from": "main_menu",
+      "to": "main_menu",
+      "trigger": {"type": "dtmf", "key": "1"},
+      "label": "1 Again"
+    },
+    {
+      "id": "e-done",
+      "from": "main_menu",
+      "to": "goodbye",
+      "trigger": {"type": "dtmf", "key": "2"},
+      "label": "2 Finish"
+    },
+    {
+      "id": "e-timeout",
+      "from": "main_menu",
+      "to": "timeout_end",
+      "trigger": {"type": "timeout"},
+      "label": "Timeout"
+    },
+    {
+      "id": "e-invalid",
+      "from": "main_menu",
+      "to": "main_menu",
+      "trigger": {"type": "invalid"},
+      "label": "Other key"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "ivr-test-kit",
+  "displayName": "IVR Test Kit (LAB)",
+  "version": "1.0.0",
+  "description": "LAB graph checks for invented IVR flows. Validate, lint, cover, replay, and diff a menu. No telephone calls.",
+  "license": "MIT",
+  "author": {
+    "name": "CypherMonkey Labs"
+  },
+  "keywords": ["lab", "ivr", "mcp"],
+  "mcpServers": "./mcp.json"
+}

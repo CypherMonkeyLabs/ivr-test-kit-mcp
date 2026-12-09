@@ -1,0 +1,115 @@
+{
+  "id": "lint-clean",
+  "name": "Lint clean menu",
+  "blurb": "A fictional menu that passes every QA lint rule.",
+  "entryId": "welcome",
+  "retryLimit": 2,
+  "maxSteps": 4,
+  "goals": [
+    {
+      "id": "person",
+      "nodeId": "agent",
+      "en": "talk to a person",
+      "es": "hablar con una persona"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "silence",
+      "title": "Silence",
+      "detail": "The caller says nothing at the id step.",
+      "inputs": [{"type": "dtmf", "key": "1"}, {"type": "timeout"}]
+    },
+    {
+      "id": "bad-account",
+      "title": "Bad id",
+      "detail": "A bad id is rejected, then a person answers.",
+      "inputs": [{"type": "dtmf", "key": "1"}, {"type": "invalid"}]
+    },
+    {
+      "id": "speech-miss",
+      "title": "Missed phrase",
+      "detail": "A missed phrase reaches a person.",
+      "inputs": [{"type": "dtmf", "key": "1"}, {"type": "no-match"}]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "welcome",
+      "title": "Welcome",
+      "kind": "prompt",
+      "x": 300,
+      "y": 40,
+      "prompt": "Press 0 for a person. Press 1 to enter an id."
+    },
+    {
+      "id": "member",
+      "title": "Member id",
+      "kind": "collect",
+      "x": 300,
+      "y": 180,
+      "prompt": "Enter the id."
+    },
+    {
+      "id": "agent",
+      "title": "Person",
+      "kind": "agent",
+      "x": 520,
+      "y": 180,
+      "prompt": "A person will take this call."
+    },
+    {
+      "id": "sorry",
+      "title": "Timed out",
+      "kind": "self-service",
+      "x": 80,
+      "y": 180,
+      "prompt": "The menu timed out."
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-zero",
+      "from": "welcome",
+      "to": "agent",
+      "trigger": {"type": "dtmf", "key": "0"},
+      "label": "0 Person"
+    },
+    {
+      "id": "e-one",
+      "from": "welcome",
+      "to": "member",
+      "trigger": {"type": "dtmf", "key": "1"},
+      "label": "1 Id"
+    },
+    {
+      "id": "e-timeout",
+      "from": "member",
+      "to": "sorry",
+      "trigger": {"type": "timeout"},
+      "label": "Timeout"
+    },
+    {
+      "id": "e-invalid",
+      "from": "member",
+      "to": "member",
+      "trigger": {"type": "invalid"},
+      "label": "Bad id"
+    },
+    {
+      "id": "e-invalid-cap",
+      "from": "member",
+      "to": "agent",
+      "trigger": {"type": "invalid"},
+      "when": "retries-exceeded",
+      "label": "After retries, a person"
+    },
+    {
+      "id": "e-miss",
+      "from": "member",
+      "to": "agent",
+      "trigger": {"type": "no-match"},
+      "label": "Missed phrase"
+    }
+  ]
+}

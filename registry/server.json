@@ -1,0 +1,11 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.cypher-monkey-labs/ivr-test-kit",
+  "title": "IVR Test Kit (LAB)",
+  "description": "LAB graph checks for invented IVR flows. No telephone calls.",
+  "version": "1.0.0",
+  "repository": {
+    "url": "https://github.com/CypherMonkeyLabs/ivr-test-kit-mcp",
+    "source": "github"
+  }
+}

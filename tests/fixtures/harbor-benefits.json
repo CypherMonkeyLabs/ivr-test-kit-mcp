@@ -1,0 +1,164 @@
+{
+  "id": "harbor-benefits",
+  "name": "Harbor Benefits",
+  "blurb": "A fictional benefits line. Silence and a bad member id never reach a person.",
+  "entryId": "welcome",
+  "retryLimit": 2,
+  "maxSteps": 6,
+  "goals": [
+    {
+      "id": "person",
+      "nodeId": "agent",
+      "en": "talk to a person",
+      "es": "hablar con una persona"
+    },
+    {
+      "id": "status",
+      "nodeId": "status",
+      "en": "check benefits status",
+      "es": "consultar el estado de beneficios"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "silence",
+      "title": "Silence and timeouts",
+      "detail": "The caller says nothing. The menu keeps waiting.",
+      "inputs": [{"type": "timeout"}, {"type": "timeout"}, {"type": "timeout"}]
+    },
+    {
+      "id": "bad-account",
+      "title": "Bad member id",
+      "detail": "The caller opens member services and enters an id the menu rejects, twice.",
+      "inputs": [{"type": "dtmf", "key": "2"}, {"type": "invalid"}, {"type": "invalid"}]
+    },
+    {
+      "id": "speech-miss",
+      "title": "Missed speech",
+      "detail": "The caller opens member services and the recognizer misses the phrase, twice.",
+      "inputs": [{"type": "dtmf", "key": "2"}, {"type": "no-match"}, {"type": "no-match"}]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "welcome",
+      "title": "Welcome",
+      "kind": "prompt",
+      "x": 300,
+      "y": 40,
+      "prompt": "Harbor Benefits. Press 1 for a claim. Press 2 for member services. Press 0 to talk to a person."
+    },
+    {
+      "id": "silence",
+      "title": "Still waiting",
+      "kind": "prompt",
+      "x": 80,
+      "y": 210,
+      "prompt": "We did not hear you. Please stay on the line."
+    },
+    {
+      "id": "claims",
+      "title": "Claims",
+      "kind": "prompt",
+      "x": 300,
+      "y": 210,
+      "prompt": "Claims. Press 1 to hear status. Press 0 to talk to a person."
+    },
+    {
+      "id": "member",
+      "title": "Member id",
+      "kind": "collect",
+      "x": 520,
+      "y": 210,
+      "prompt": "Enter or say the member id."
+    },
+    {
+      "id": "status",
+      "title": "Status",
+      "kind": "self-service",
+      "x": 300,
+      "y": 390,
+      "prompt": "This plan is active. That is the end of this self-service call."
+    },
+    {
+      "id": "agent",
+      "title": "Specialist",
+      "kind": "agent",
+      "x": 560,
+      "y": 390,
+      "prompt": "A specialist will be with you. This is the end of the menu."
+    }
+  ],
+  "edges": [
+    {
+      "id": "h-w1",
+      "from": "welcome",
+      "to": "claims",
+      "trigger": {"type": "dtmf", "key": "1"},
+      "label": "1 Claims"
+    },
+    {
+      "id": "h-w2",
+      "from": "welcome",
+      "to": "member",
+      "trigger": {"type": "dtmf", "key": "2"},
+      "label": "2 Member id"
+    },
+    {
+      "id": "h-w0",
+      "from": "welcome",
+      "to": "agent",
+      "trigger": {"type": "dtmf", "key": "0"},
+      "label": "0 Person"
+    },
+    {
+      "id": "h-wt",
+      "from": "welcome",
+      "to": "silence",
+      "trigger": {"type": "timeout"},
+      "label": "Silence"
+    },
+    {
+      "id": "h-st",
+      "from": "silence",
+      "to": "silence",
+      "trigger": {"type": "timeout"},
+      "label": "Still silent"
+    },
+    {
+      "id": "h-c1",
+      "from": "claims",
+      "to": "status",
+      "trigger": {"type": "dtmf", "key": "1"},
+      "label": "1 Status"
+    },
+    {
+      "id": "h-c0",
+      "from": "claims",
+      "to": "agent",
+      "trigger": {"type": "dtmf", "key": "0"},
+      "label": "0 Person"
+    },
+    {
+      "id": "h-m5",
+      "from": "member",
+      "to": "status",
+      "trigger": {"type": "dtmf", "key": "5"},
+      "label": "5 Known id"
+    },
+    {
+      "id": "h-mi",
+      "from": "member",
+      "to": "member",
+      "trigger": {"type": "invalid"},
+      "label": "Bad id"
+    },
+    {
+      "id": "h-mn",
+      "from": "member",
+      "to": "member",
+      "trigger": {"type": "no-match"},
+      "label": "Missed phrase"
+    }
+  ]
+}
