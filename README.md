@@ -1,6 +1,6 @@
 LAB · IVR Test Kit MCP v1
 
-**Live demo:** https://cyphermonkeylabs.github.io/ivr-test-kit-mcp/  
+**Live demo:** https://cyphermonkeylabs.com/ivr-test-kit-mcp/  
 **Source:** https://github.com/CypherMonkeyLabs/ivr-test-kit-mcp  
 **License:** MIT
 
